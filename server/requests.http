@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5000
+
+### 0. Health check (server and API are running)
+GET {{baseUrl}}/api/health
+
+### 1. Register a new user (expect 201 with token + user)
+# Running this twice returns 409, which is test 2.
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 2. Register the same email again (expect 409 "Email already registered")
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 3. Register with a too-short password (expect 400)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Short",
+  "email": "short@example.com",
+  "password": "abc"
+}
+
+### 4. Login with correct credentials (expect 200 with token)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 5. Login with a wrong password (expect 401)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrongpassword"
+}
+
+### 6. Get the current user WITH a token (expect 200)
+# Run request 4 first. The token is picked up automatically.
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{login.response.body.token}}
+
+### 7. Get the current user WITHOUT a token (expect 401)
+GET {{baseUrl}}/api/auth/me
